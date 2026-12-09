@@ -5,6 +5,7 @@ import { computed, reactive, shallowRef, useTemplateRef } from 'vue'
 import { GlobalBottom, GlobalTop } from '#slidev/global-layers'
 import { injectionSlideElement, injectionSlidevContext } from '../constants'
 import { configs, slideHeight, slideWidth } from '../env'
+import { getPrintSlideClickAnchorId } from '../logic/slidePath'
 import { getSlideClass } from '../utils'
 import SlideWrapper from './SlideWrapper.vue'
 
@@ -24,7 +25,7 @@ if (__SLIDEV_FEATURE_DRAWINGS__ || __SLIDEV_FEATURE_DRAWINGS_PERSIST__)
   import('./DrawingPreview.vue').then(v => (DrawingPreview.value = v.default))
 
 const id = computed(() =>
-  `${route.value.no.toString().padStart(3, '0')}-${(nav.clicks.value + 1).toString().padStart(2, '0')}`,
+  getPrintSlideClickAnchorId(route.value.no, nav.clicks.value + 1),
 )
 
 provideLocal(injectionSlidevContext, reactive({

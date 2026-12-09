@@ -12,6 +12,7 @@ import path, { dirname, relative } from 'pathe'
 import * as pdfLib from 'pdf-lib'
 import { PDFDocument } from 'pdf-lib'
 import { getRoots } from '../resolver'
+import { getFirstSlidePageIndexes } from './pdfOutline'
 
 const RE_CLICKS_PARAM = /clicks=([1-9]\d*)/
 
@@ -354,21 +355,10 @@ export async function exportSlides({
   }
 
   async function getSlidesIndex() {
-    const clicksBySlide: Record<string, number> = {}
-    const slides = page.locator('.print-slide-container')
-    const count = await slides.count()
-    for (let i = 0; i < count; i++) {
-      const id = (await slides.nth(i).getAttribute('id')) || ''
-      const path = Number(id.split('-')[0])
-      clicksBySlide[path] = (clicksBySlide[path] || 0) + 1
-    }
-
-    const slideIndexes = Object.fromEntries(Object.entries(clicksBySlide)
-      .reduce<[string, number][]>((acc, [path, clicks], i) => {
-        acc.push([path, clicks + (acc[i - 1]?.[1] ?? 0)])
-        return acc
-      }, []))
-    return slideIndexes
+    const ids = await page.$$eval('.print-slide-container', elements =>
+      elements.map(element => element.id),
+    )
+    return getFirstSlidePageIndexes(ids.map(id => ({ id })))
   }
 
   function getClicksFromUrl(url: string) {
@@ -635,7 +625,15 @@ export async function exportSlides({
     const outlinePdf = outlinePdfFactory(pdfLib)
     const slideIndexes = await getSlidesIndex()
 
-    const tocTree = slides.filter(slide => slide.title)
+    const tocTree = slides
+      .filter(slide => pages.includes(slide.index + 1))
+      .map((slide) => {
+        if (slide.title)
+          return slide
+        // The acceptance deck requires an outline destination for every
+        // slide; keep an untitled slide reachable instead of dropping it.
+        return { ...slide, title: `幻灯片 ${slide.index + 1}` }
+      })
       .reduce((acc: TocItem[], slide) => {
         addToTree(acc, slide, slideIndexes)
         return acc

@@ -2,10 +2,13 @@
 import { recomputeAllPoppers } from 'floating-vue'
 import { onMounted, watchEffect } from 'vue'
 import { useNav } from '../composables/useNav'
+import { usePrintInternalLinks } from '../composables/usePrintInternalLinks'
 import PrintContainer from '../internals/PrintContainer.vue'
 import { windowSize } from '../state'
 
 const { isPrintMode } = useNav()
+
+usePrintInternalLinks()
 
 watchEffect(() => {
   if (isPrintMode)

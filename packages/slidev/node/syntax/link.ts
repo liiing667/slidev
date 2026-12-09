@@ -1,6 +1,7 @@
 import type MarkdownExit from 'markdown-exit'
 
 const RE_DIGITS_ONLY = /^\d+$/
+const RE_SLIDE_LINK_HREF = /^(?:#\/?|\/|\.\/)?\d+(?:\?[^\s#]*)?(?:#.*)?$/
 
 export default function MarkdownItLink(md: MarkdownExit) {
   const defaultRender = md.renderer.rules.link_open
@@ -11,7 +12,7 @@ export default function MarkdownItLink(md: MarkdownExit) {
     const hrefIndex = token.attrIndex('href')
     const attr = token.attrs?.[hrefIndex]
     const href = attr?.[1] ?? ''
-    if ('./#'.includes(href[0]) || RE_DIGITS_ONLY.test(href)) {
+    if ('./#'.includes(href[0]) || RE_DIGITS_ONLY.test(href) || RE_SLIDE_LINK_HREF.test(href)) {
       token.tag = 'Link'
       attr![0] = 'to'
 
